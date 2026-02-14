@@ -1,0 +1,284 @@
+Complete Practice Lab
+Perform sequentially:
+Install MSI silently
+Copy config file to ProgramFiles
+Create registry entry
+Start application service
+Verify process running
+Apply MSP patch
+Remove application silently
+Delete registry and files
+
+
+
+PowerShell Lab — Application Deployment and System Operations
+Create a working folder:
+mkdir C:\Labcd C:\Lab
+
+1. Execute-MSI (Installation / Uninstallation)
+Install MSI
+Start-Process msiexec.exe -ArgumentList "/i C:\Lab\7zip.msi /qn" -Wait
+Uninstall MSI
+Start-Process msiexec.exe -ArgumentList "/x {PRODUCT-GUID} /qn" -Wait
+Lab:
+
+
+Download any MSI (7zip) → install silently → verify from Programs.
+
+2. Execute-Process
+Run EXE installer:
+Start-Process "C:\Lab\setup.exe" -ArgumentList "/silent" -Wait
+Lab:
+
+
+Create a dummy process:
+Start-Process notepad.exe
+
+3. Execute-MSP (Patch Installation)
+Start-Process msiexec.exe -ArgumentList "/p C:\Lab\patch.msp /qn" -Wait
+Lab:
+
+
+Apply patch file to test MSI (simulation).
+
+4. Install MS Updates (Example)
+Install-WindowsUpdate -AcceptAll -AutoReboot
+(Requires PSWindowsUpdate module)
+
+5. Create Active Setup (User Profile Initialization)
+New-Item -Path "HKLM:\Software\Microsoft\Active Setup\Installed Components\TestApp" -ForceSet-ItemProperty -Path "HKLM:\Software\Microsoft\Active Setup\Installed Components\TestApp" `-Name StubPath -Value "C:\Lab\script.cmd"
+Lab:
+
+
+Create a cmd script writing a file to user desktop → logoff/login → verify execution.
+
+6. Copy / Delete / Move Files
+Copy
+Copy-Item C:\Lab\file.txt C:\Temp\
+Move
+Move-Item C:\Temp\file.txt C:\Lab\
+Delete
+Remove-Item C:\Lab\file.txt
+
+7. Get Registry Key
+Get-ItemProperty "HKLM:\Software\Microsoft\Windows\CurrentVersion\Run"
+
+8. Create / Modify / Delete Registry
+Create
+New-Item -Path "HKLM:\Software\TestApp" -Force
+Add value
+Set-ItemProperty -Path "HKLM:\Software\TestApp" -Name Version -Value "1.0"
+Delete
+Remove-Item "HKLM:\Software\TestApp" -Recurse
+
+9. Start / Stop Services
+Start
+Start-Service spooler
+Stop
+Stop-Service spooler
+
+10. Process Check and Delete
+Check process
+Get-Process notepad
+Kill process
+Stop-Process -Name notepad -Force
+ 
+<Application>
+<Name>7Zip</Name>
+<Version>23.01</Version>
+<InstallCommand>msiexec  /i  7zip.msi  /qn</InstallCommand>
+<UninstallCommand>msiexec  /x  {7ZIP-GUID}  /qn</UninstallCommand>
+</Application>
+ 
+Practice Lab (Recommended)
+Create Install.ps1 performing:
+Show Welcome screen
+Loop install 2 dummy apps
+Create INI config
+Write MSI log
+Capture return code
+Show progress window
+Check pending reboot
+Show reboot prompt
+Below is a PowerShell + PSADT (PowerShell App Deployment Toolkit) practice lab
+Lab Folder
+mkdir C:\PSLabcd C:\PSLab
+
+1. Loop Based Scripting Operations
+Example: Install multiple applications using loop
+$apps = @("notepad.exe","calc.exe")
+
+
+foreach($app in $apps){
+
+
+    Start-Process $app}
+Lab: create array of 3 exe names → run automatically.
+
+2. Set-INI Value
+$ini = "C:\PSLab\app.ini" Add-Content $ini "[Settings]" Add-Content $ini "Version=1.0"
+Modify value:
+(Get-Content $ini) -replace "1.0","2.0" | Set-Content $ini
+
+3. Toolkit Logging Location (PSADT)
+Default log location:
+C:\Windows\Logs\Software
+Configured inside:
+AppDeployToolkitConfig.xml
+Change log path example:
+<LogPath>C:\CompanyLogs</LogPath>
+
+4. MSI / MSP Logging
+Start-Process msiexec.exe -ArgumentList "/i app.msi /qn /L*v C:\PSLab\app.log" -Wait
+Patch logging:
+Start-Process msiexec.exe -ArgumentList "/p patch.msp /qn /L*v C:\PSLab\patch.log"
+
+5. Nvidia Command Logging within Script
+Example:
+Start-Process setup.exe -ArgumentList "-s -log=C:\PSLab\nvidia.log" -Wait
+
+6. Catch Return Codes in PowerShell
+$process = Start-Process setup.exe -Wait -PassThru $rc = $process.ExitCode
+
+
+if($rc -eq 0){
+
+
+    Write-Host "Success"}else{
+
+
+    Write-Host "Failed code $rc"
+
+
+}
+
+7. Show-InstallationPrompt (PSADT)
+Show-InstallationPrompt -Message "Please close applications"
+
+8. Show-InstallationWelcome
+Show-InstallationWelcome -CloseApps "chrome"
+
+9. Show-InstallationProgress
+Show-InstallationProgress -StatusMessage "Installing Application..."
+
+10. Show-DialogBox
+Show-DialogBox -Text "Installation Completed" -Buttons OK
+
+11. Show-BalloonTip
+Show-BalloonTip -BalloonTipText "Install completed successfully"
+
+12. Get-Pending Reboot
+Test-PendingReboot
+
+13. Reboot Prompts
+Show-InstallationRestartPrompt
+ 
+The most important thing you have to know as of now is:
+Files
+The files folder is where you will place your installation files; as an example, it could be the msi file for Google Chrome.
+SupportFiles
+Next, the folder named supportfiles is where you will normally place any additional files for your deployment. After Chrome has been installed, we would like to copy bookmarks.
+Deploy-Application.exe
+Deploy-Application.exe can be used when you are ready to deploy the application. Basically, the .exe file will call the .ps1 in order to perform the actions specified.
+Deploy-Application.ps1
+The Deploy-Application.ps1 file is where you will spend the most of your time. This is where we will do the magic and specify what action we would like to take (e.g. installation or uninstallation)
+Structure of the Deploy-Application.ps1
+https://psappdeploytoolkit.com/docs/usage/adding-ui-elements
+Adding UI Elements · PSAppDeployToolkit
+How to add UI elements to a deployment script.
+https://www.learnintune.net/deploy-apps-with-psadt/
+Small Practice Lab
+Perform these actions:
+Install Chrome using PSADT
+Verify installed:
+Check log file
+Run uninstall script
+Confirm Chrome removed
+This simulates real enterprise packaging workflow.
+appwiz.cpl
+ 
+ 
+ 
+ 
+Step-by-Step: Install Google Chrome using PSADT
+Step 1 — Download Required Files
+Download PSADT
+https://psappdeploytoolkit.com
+Download Google Chrome Enterprise MSI
+https://www.google.com/chrome/business/
+Download:
+GoogleChromeStandaloneEnterprise64.msi
+
+Step 2 — Extract PSADT
+Extract toolkit folder:
+PSAppDeployToolkit
+Important folders:
+Files AppDeployToolkit Deploy-Application.ps1
+
+Step 3 — Copy Chrome MSI
+Copy Chrome MSI into:
+PSAppDeployToolkit\Files
+Example:
+Files\GoogleChromeStandaloneEnterprise64.msi
+
+Step 4 — Edit Deploy-Application.ps1
+Open:
+Deploy-Application.ps1
+Find Installation section and modify:
+## Install If ($deploymentType -ieq 'Install') {
+
+
+
+    Show-InstallationWelcome -CloseApps "chrome" -AllowDeferShow-InstallationProgress
+
+
+    Execute-MSI -Action Install -Path "GoogleChromeStandaloneEnterprise64.msi"
+
+
+}
+
+Step 5 — Configure Uninstall Section
+Inside same script:
+## Uninstall If ($deploymentType -ieq 'Uninstall') {
+
+
+
+    Execute-MSI -Action Uninstall -Path "GoogleChromeStandaloneEnterprise64.msi"
+
+
+}
+(Production normally uses ProductCode)
+
+Step 6 — Test Installation Locally
+Run PowerShell as Administrator:
+.\Deploy-Application.ps1 -DeploymentType Install
+Chrome installs silently.
+Uninstall test:
+.\Deploy-Application.ps1 -DeploymentType Uninstall
+
+Step 7 — Check Logs
+PSADT log location:
+C:\Windows\Logs\Software
+File example:
+Deploy-Application.log
+ 
+PSAppDeployToolkit
+Enterprise app deployment, simplified.
+Practice Lab
+Step 1
+Place Chrome MSI inside Files folder
+Step 2
+Edit Deploy-Application.ps1:
+Show-InstallationProgressExecute-MSI -Action Install -Path "GoogleChromeStandaloneEnterprise64.msi"
+Step 3
+Run:
+.\Deploy-Application.ps1 -DeploymentType Install
+Step 4
+Check:
+Chrome installed
+Log file generated
+This shows full PSADT workflow.
+https://github.com/DeepuAP/RPS_Training_Labs.git
+ 
+ 
+ 
