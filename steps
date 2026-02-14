@@ -1,3 +1,87 @@
+Lab Practice — Basic Platform Value, Concepts, and Usage
+1. Understand Basic Platform Value
+A deployment platform automates:
+Software installation / removal
+Configuration standardization
+Logging and reporting
+Environment-aware deployments (user, device, OS)
+Example:
+ Deploying 7-Zip automatically to 5000 systems instead of installing manually.
+
+2. Overview of the Tool
+Assume we use a Packaging Deployment Toolkit (PDT) based on PowerShell.
+Capabilities:
+Wrapper around MSI/EXE installers
+Pre/Post install actions
+Logging
+Detection logic
+Silent uninstall
+
+3. Folder Structure (Lab)
+Create the following lab structure:
+7Zip_Package│
+├── Files│   └── 7zip.msi│
+├── Scripts│   ├── Install.ps1│   ├── Uninstall.ps1│   └── Detection.ps1│
+├── Config│   └── appconfig.xml│
+└── Logs
+Purpose:
+Files → installer binaries
+Scripts → execution logic
+Config → configurable parameters
+Logs → installation tracking
+
+4. Tool Configuration (Example)
+Inside appconfig.xml
+<Application>
+    <Name>7Zip</Name>
+    <Version>23.01</Version>
+    <InstallCommand>msiexec /i 7zip.msi /qn</InstallCommand>
+    <UninstallCommand>msiexec /x {GUID} /qn</UninstallCommand></Application>
+
+5. Template Script (Install Script Example)
+Install.ps1
+Write-Host "Starting Installation"$Installer = ".\Files\7zip.msi"Start-Process msiexec.exe -ArgumentList "/i $Installer /qn" -WaitWrite-Host "Installation Completed"
+This script acts as the deployment template reused across applications.
+
+6. Predefined Environment Variables and Usage
+Common variables used in deployment tools:
+Variable
+Meaning
+$env:ProgramFiles
+Program Files path
+$env:Temp
+Temporary folder
+$env:COMPUTERNAME
+Machine name
+$env:USERNAME
+Logged-in user
+
+Example Usage
+$LogFile = "$env:TEMP\7zip_install.log"Start-Process msiexec.exe -ArgumentList "/i 7zip.msi /qn /L*v $LogFile" -Wait
+This dynamically writes logs to the system temp folder.
+
+7. Commands for Installation / Uninstallation
+Installation Command
+powershell.exe -ExecutionPolicy Bypass -File Install.ps1
+Uninstallation Command
+powershell.exe -ExecutionPolicy Bypass -File Uninstall.ps1
+Example uninstall script:
+Start-Process msiexec.exe -ArgumentList "/x {7ZIP-GUID} /qn" -Wait
+ 
+
+
+<Application>
+<Name>7Zip</Name>
+<Version>23.01</Version>
+<InstallCommand>msiexec /i 7zip.msi /qn</InstallCommand>
+<UninstallCommand>msiexec /x {7ZIP-GUID} /qn</UninstallCommand>
+</Application>
+
+
+
+
+
+
 Complete Practice Lab
 Perform sequentially:
 Install MSI silently
