@@ -1,0 +1,14 @@
+PS App Deploy Toolkit Main 3.10.1
+X
+Error Record:
+Message : A parameter cannot be found that matches
+parameter name 'PercentComplete'.
+InnerException:
+FullyQualified Errorld:
+NamedParameterNotFound, Show-Installation Progress
+ScriptStackTrace : at <ScriptBlock>,
+C:\PSLab\PSADT\Deploy-Application.ps1: line 209
+at <ScriptBlock>, <No file>: line 1
+PositionMessage: At
+C:\PSLab\PSADT\Deploy-Application.ps1:209 char:71 +... ogress-StatusMessage "Installing
+Applications..." -Percent Complete 0
